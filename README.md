@@ -51,7 +51,16 @@ tests (Node 22). Metrics are declared in `js/stats.js` (`METRICS`, `ACTIVITY`): 
 
 ## Deploy
 
-`.github/workflows/deploy.yml` builds `dist/` and publishes it to Bulletin with dotNS through
-[`paritytech/bulletin-deploy`](https://github.com/paritytech/bulletin-deploy), as `identity-status` on
-Paseo Next v2 (`paseo.li`). Each PR gets a preview, `identity-status-prNN`, on Previewnet. It needs a
-`DOTNS_MNEMONIC` repository secret.
+`.github/workflows/deploy.yml` builds `dist/` and publishes it to Bulletin with dotNS, using the public
+[`bulletin-deploy`](https://www.npmjs.com/package/bulletin-deploy) CLI:
+
+- A push to `main` deploys `identity-status` on Paseo Next v2 (`paseo.li`).
+- A PR deploys a preview, `identity-status-prNN`, on Previewnet.
+
+It needs a `DOTNS_MNEMONIC` repository secret: the account that owns or registers the dotNS name. Without the
+secret, the deploy step is skipped. To deploy by hand:
+
+```
+npm test && mkdir -p dist && cp -r index.html environments.json css js dist/
+MNEMONIC="..." npx bulletin-deploy --js-merkle --env paseo-next-v2 dist identity-status
+```
