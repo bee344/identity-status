@@ -1,0 +1,370 @@
+:root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #efefef;
+    --text-dim: #9c9c9c;
+    --grid: #303030;
+    --baseline: #474747;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --warning: #fbb315;
+    --critical: #dc3c3d;
+    --accent: #338ced;
+}
+
+@media (prefers-color-scheme: light) {
+    :root {
+        color-scheme: light;
+        --page: #f9f9f9;
+        --surface: #ffffff;
+        --border: rgba(11, 11, 11, 0.1);
+        --text: #191919;
+        --text-dim: #666666;
+        --grid: #e7e7e7;
+        --baseline: #c2c2c2;
+        --series-1: #257de0;
+        --series-2: #f47230;
+        --series-3: #00b894;
+        --accent: #257de0;
+    }
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--page);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.45;
+    padding: 32px 20px 48px;
+    max-width: 1080px;
+    margin: 0 auto;
+}
+
+code,
+.addr {
+    font-family: "SF Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+    font-size: 12px;
+}
+
+.dim {
+    color: var(--text-dim);
+}
+
+header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+h1 {
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-weight: 600;
+}
+
+.subtitle {
+    color: var(--text-dim);
+    margin: 6px 0 18px;
+}
+
+.tabs {
+    display: inline-flex;
+    gap: 2px;
+    background: var(--border);
+    padding: 2px;
+    border-radius: 6px;
+}
+
+.tab {
+    background: transparent;
+    border: 0;
+    color: var(--text-dim);
+    font: inherit;
+    font-weight: 500;
+    padding: 8px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.tab.active {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.badge {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0 5px;
+}
+
+
+.toolbar {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    align-items: center;
+    margin-top: 12px;
+    font-size: 12px;
+    flex-wrap: wrap;
+}
+
+.progress {
+    color: var(--accent);
+}
+
+button#refresh {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 12px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.error {
+    margin-top: 14px;
+    color: var(--critical);
+}
+
+body.loading main {
+    opacity: 0.45;
+    transition: opacity 0.2s;
+}
+
+section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+}
+
+h2 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.section-note {
+    color: var(--text-dim);
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+/* Metric cards */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+}
+
+.card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px 8px;
+    min-width: 0;
+}
+
+.card[hidden],
+section[hidden] {
+    display: none;
+}
+
+.card-label {
+    color: var(--text-dim);
+    font-size: 12px;
+}
+
+.card-value {
+    font-size: 26px;
+    font-weight: 600;
+    margin: 2px 0;
+}
+
+.card-sub {
+    color: var(--text-dim);
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.card-chart {
+    margin-top: 6px;
+}
+
+.chart.compact .plot .tick {
+    font-size: 10px;
+}
+
+/* Charts */
+
+.chart .legend {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin: 8px 0;
+}
+
+.legend i,
+.tooltip i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    margin-right: 6px;
+    vertical-align: -1px;
+}
+
+.plot {
+    position: relative;
+}
+
+.plot svg {
+    display: block;
+    width: 100%;
+}
+
+.plot .grid {
+    stroke: var(--grid);
+    stroke-width: 1;
+}
+
+.plot .baseline {
+    stroke: var(--baseline);
+    stroke-width: 1;
+}
+
+.plot .tick {
+    fill: var(--text-dim);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.plot .flag {
+    fill: var(--warning);
+    font-size: 8px;
+}
+
+.plot .hit {
+    fill: transparent;
+}
+
+.plot .hit.on {
+    fill: var(--border);
+}
+
+.tooltip {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    background: var(--page);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    pointer-events: none;
+    min-width: 200px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.tooltip b {
+    float: right;
+    margin-left: 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+.tip-title {
+    color: var(--text-dim);
+    margin-bottom: 4px;
+}
+
+.tip-note {
+    color: var(--text-dim);
+    margin-top: 4px;
+    font-size: 11px;
+    max-width: 220px;
+}
+
+details.table-view {
+    margin-top: 10px;
+    font-size: 12px;
+}
+
+details summary {
+    cursor: pointer;
+    color: var(--text-dim);
+}
+
+details.table-view table {
+    margin-top: 8px;
+    max-height: 300px;
+}
+
+/* Tables */
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 6px 10px 6px 0;
+    border-top: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+th {
+    color: var(--text-dim);
+    font-weight: 500;
+    font-size: 12px;
+    border-top: 0;
+}
+
+td:not(:first-child),
+th:not(:first-child) {
+    font-variant-numeric: tabular-nums;
+}
+
+
+footer {
+    color: var(--text-dim);
+    font-size: 12px;
+    margin-top: 24px;
+    display: grid;
+    gap: 10px;
+}
+
+footer ul {
+    margin: 8px 0 0 18px;
+    display: grid;
+    gap: 4px;
+}
+

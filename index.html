@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Identity Project Status</title>
+        <link rel="stylesheet" href="css/style.css" />
+    </head>
+    <body class="loading">
+        <header>
+            <h1>Identity Project</h1>
+            <p class="subtitle">Personhood, usernames and device names, read live from People and Asset Hub</p>
+            <nav class="tabs" id="tabs"></nav>
+            <div class="toolbar">
+                <span id="updated" class="dim"></span>
+                <span id="progress" class="progress"></span>
+                <button id="refresh" type="button">Refresh</button>
+            </div>
+            <div id="error" class="error" hidden></div>
+        </header>
+
+        <main>
+            <div id="groups"></div>
+
+            <section>
+                <h2 id="activity-title">Daily active</h2>
+                <p class="section-note">Accounts that claimed a statement-store slot on People, and aliases that claimed gas on Asset Hub, per UTC day.</p>
+                <div id="activity"></div>
+            </section>
+
+            <section>
+                <h2 id="hourly-title">New registrations per hour</h2>
+                <div id="hourly"></div>
+            </section>
+
+            <section>
+                <h2>Device-name attesters</h2>
+                <p class="section-note">Every device name spends one unit of an attester's <code>AttestationAllowance</code> on People and on Asset Hub.</p>
+                <div id="attesters" class="table-wrap"></div>
+            </section>
+        </main>
+
+        <footer>
+            <div id="chains"></div>
+            <div id="absent"></div>
+            <details>
+                <summary>How these numbers are read</summary>
+                <ul>
+                    <li>Windows are UTC days and hours; the last one runs to the finalized head and is drawn lighter.</li>
+                    <li>Totals are storage counters (<code>People::CounterForKeys</code>, <code>PeopleLite::CounterForLitePeople</code>) or key counts of a storage map at the head. Hover a card for its storage item.</li>
+                    <li>New per day: the change in the counter or the key count between the blocks at the day's edges. A day where more entries left than arrived shows as a negative value in the tooltip.</li>
+                    <li>Daily active: <code>Resources::StatementStoreAllowances</code> and <code>Pgas::ClaimedGasAliases</code> are keyed by day number first, so the keys under a day, read at the block where it ends, are that day's claimants.</li>
+                    <li>Device names per hour: the drop in the attesters' <code>DotnsGateway::AttestationAllowance</code>. ▲ marks an hour with a top-up, whose names are undercounted.</li>
+                    <li>Past windows are cached in this browser, because finalized history never changes.</li>
+                </ul>
+            </details>
+        </footer>
+
+        <script type="module" src="js/app.js"></script>
+    </body>
+</html>

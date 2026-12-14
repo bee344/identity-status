@@ -1,0 +1,36 @@
+{
+  "environments": [
+    {
+      "id": "paseo-next-v2",
+      "name": "Paseo Next v2",
+      "network": "testnet",
+      "people": [
+        "wss://paseo-people-next-system-rpc.polkadot.io"
+      ],
+      "assetHub": [
+        "wss://paseo-asset-hub-next-rpc.polkadot.io"
+      ],
+      "days": 30,
+      "hours": 48,
+      "labels": {
+        "5GCF223UbXNZiH78V6DhsWeZ6hrQ6xRfGTfdn6MraprJKbWj": "DUB"
+      }
+    },
+    {
+      "id": "polkadot",
+      "name": "Polkadot",
+      "network": "mainnet",
+      "people": [
+        "wss://polkadot-people-rpc.polkadot.io"
+      ],
+      "assetHub": [
+        "wss://polkadot-asset-hub-rpc.polkadot.io"
+      ],
+      "days": 30,
+      "hours": 48,
+      "labels": {
+        "15sDLj4T9NnCtT665koDMxBs1PZw3rzDc6wcz9tN9kKTQ2zj": "DUB"
+      }
+    }
+  ]
+}

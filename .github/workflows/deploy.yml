@@ -1,0 +1,77 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      skip-cache:
+        description: "Skip the deployment cache and force a redeploy"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: deploy-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      pr-label: ${{ steps.label.outputs.pr }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Check environments.json
+        run: node -e 'const e = require("./environments.json").environments; if (!e.length || e.some(x => !x.id || !x.people?.length || !x.assetHub?.length)) process.exit(1)'
+      - name: Prepare build
+        run: |
+          mkdir -p dist
+          cp -r index.html environments.json css js dist/
+      # dotNS wants a trailing digit run of exactly 0 or 2 digits: zero-pad the PR number.
+      - id: label
+        if: github.event_name == 'pull_request'
+        run: printf 'pr=identity-status-pr%02d\n' "${{ github.event.pull_request.number }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: identity-status-build
+          path: dist
+          retention-days: 1
+
+  deploy-preview:
+    needs: build
+    if: github.event_name == 'pull_request'
+    uses: paritytech/bulletin-deploy/.github/workflows/deploy.yml@main
+    with:
+      artifact-name: identity-status-build
+      dotns-domain: ${{ needs.build.outputs.pr-label }}
+      env: preview
+      comment-on-pr: true
+      gateway: testnet.li
+      skip-cache: true
+      max-retries: 10
+    secrets:
+      mnemonic: ${{ secrets.DOTNS_MNEMONIC }}
+
+  deploy-production:
+    needs: build
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    uses: paritytech/bulletin-deploy/.github/workflows/deploy.yml@main
+    with:
+      artifact-name: identity-status-build
+      dotns-domain: identity-status
+      env: paseo-next-v2
+      gateway: paseo.li
+      skip-cache: ${{ inputs.skip-cache || false }}
+      max-retries: 10
+    secrets:
+      mnemonic: ${{ secrets.DOTNS_MNEMONIC }}
