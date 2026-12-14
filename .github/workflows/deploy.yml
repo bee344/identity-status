@@ -1,30 +1,29 @@
 name: Deploy
 
+# Publishes the page to Bulletin and points its dotNS name at it, with the public
+# `bulletin-deploy` CLI from npm. (The shared paritytech/bulletin-deploy workflow
+# is only callable from inside the paritytech organization.)
+
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      skip-cache:
-        description: "Skip the deployment cache and force a redeploy"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
-  pull-requests: write
 
 concurrency:
   group: deploy-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+env:
+  BULLETIN_DEPLOY_VERSION: 0.26.0
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    outputs:
-      pr-label: ${{ steps.label.outputs.pr }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,41 +36,51 @@ jobs:
         run: |
           mkdir -p dist
           cp -r index.html environments.json css js dist/
-      # dotNS wants a trailing digit run of exactly 0 or 2 digits: zero-pad the PR number.
-      - id: label
-        if: github.event_name == 'pull_request'
-        run: printf 'pr=identity-status-pr%02d\n' "${{ github.event.pull_request.number }}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: identity-status-build
+          name: site
           path: dist
           retention-days: 1
 
-  deploy-preview:
+  deploy:
     needs: build
-    if: github.event_name == 'pull_request'
-    uses: paritytech/bulletin-deploy/.github/workflows/deploy.yml@main
-    with:
-      artifact-name: identity-status-build
-      dotns-domain: ${{ needs.build.outputs.pr-label }}
-      env: preview
-      comment-on-pr: true
-      gateway: testnet.li
-      skip-cache: true
-      max-retries: 10
-    secrets:
-      mnemonic: ${{ secrets.DOTNS_MNEMONIC }}
-
-  deploy-production:
-    needs: build
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-    uses: paritytech/bulletin-deploy/.github/workflows/deploy.yml@main
-    with:
-      artifact-name: identity-status-build
-      dotns-domain: identity-status
-      env: paseo-next-v2
-      gateway: paseo.li
-      skip-cache: ${{ inputs.skip-cache || false }}
-      max-retries: 10
-    secrets:
-      mnemonic: ${{ secrets.DOTNS_MNEMONIC }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # A PR deploys a preview on Previewnet; main deploys the site on Paseo Next v2.
+      # dotNS wants a trailing digit run of exactly 0 or 2 digits: zero-pad the PR number.
+      - name: Pick the target
+        id: target
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -n "$PR" ]; then
+            printf 'env=preview\ndomain=identity-status-pr%02d\n' "$PR" >> "$GITHUB_OUTPUT"
+          else
+            printf 'env=paseo-next-v2\ndomain=identity-status\n' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy
+        env:
+          MNEMONIC: ${{ secrets.DOTNS_MNEMONIC }}
+          DEPLOY_ENV: ${{ steps.target.outputs.env }}
+          DOMAIN: ${{ steps.target.outputs.domain }}
+        run: |
+          if [ -z "$MNEMONIC" ]; then
+            echo "::notice::No DOTNS_MNEMONIC secret: skipping the deploy."
+            exit 0
+          fi
+          set -o pipefail
+          npx --yes "bulletin-deploy@$BULLETIN_DEPLOY_VERSION" --js-merkle --env "$DEPLOY_ENV" dist "$DOMAIN" | tee deploy.log
+          {
+            echo "### Deployed \`$DOMAIN\` on $DEPLOY_ENV"
+            echo '```'
+            tail -n 20 deploy.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
